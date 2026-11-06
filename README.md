@@ -88,43 +88,34 @@ LFAT demonstrates:
 
 ---
 
-## Project Structure
-LFAT-Deepfake-Detection/
-│
-├── notebooks/
-│ └── lfat_training_evaluation.ipynb
-│
-├── models/
-│ └── lfat_best_model.h5
-│
-├── results/
-│ ├── metrics.txt
-│ └── evaluation_plots/
-│
-├── assets/
-│ ├── lfat_architecture.png
-│ ├── model_comparison.png
-│ ├── model_size_comparison.png
-│ ├── roc_combined.png
-│ └── f1_comparison.png
-│
-├── requirements.txt
-└── README.md
+## What is in this repository
+
+| Path | Contents |
+|---|---|
+| [`notebook/lfat_training_evaluation.ipynb`](notebook/lfat_training_evaluation.ipynb) | The baseline experiments: a custom CNN, VGG16, ResNet50 and MobileNetV2, trained on Celeb-DF and on a combined split, plus a run on the 140K Real and Fake Faces dataset that stops partway through the first epoch |
+| [`models/lfat_best_model.h5`](models/lfat_best_model.h5) | A saved Keras model: a MobileNetV2 backbone with a global-pooling, dropout and dense head |
+| [`assets/`](assets) | The architecture diagram and the result figures shown above |
+| [`requirement.txt`](requirement.txt) | Python dependencies |
+
+The notebook covers the baselines only. The code for the frequency-domain features and the attention module described
+above, and the evaluation that produced the LFAT results in the figures, are not in this repository yet. The saved
+model's graph contains no attention layers. Treat the figures as results reported from that separate code.
+
+A note on the baseline notebook: each model's `Test Accuracy` comes from `model.evaluate`, but the classification
+reports next to it come from `model.predict` on a test generator created with Keras's default `shuffle=True`. The
+predictions are then in a different order from `test_generator.classes`, which is why those reports sit near 50 %
+whatever the model. Creating the test generator with `shuffle=False` fixes it.
 
 ---
 
 ## How to Run
 
-### Install Dependencies
+```bash
+pip install -r requirement.txt
+jupyter notebook notebook/lfat_training_evaluation.ipynb
+```
 
-pip install -r requirements.txt
-
-### Run Training and Evaluation
-Open the notebook:
-notebooks/lfat_training_evaluation.ipynb
-
-
-Ensure datasets are configured before execution.
+The notebook was written for Kaggle. Point the dataset paths in its first cells at local copies of the datasets.
 
 ---
 
