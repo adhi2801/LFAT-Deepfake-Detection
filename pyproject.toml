@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lfat"
+version = "0.2.0"
+description = "LFAT: Lightweight Frequency-Attention Transformer for deepfake detection, with leakage-free evaluation"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Revanth Darshan D R" }, { name = "Adhiswauran V" }, { name = "Gregory T R" }]
+dependencies = [
+    "torch>=2.3",
+    "torchvision>=0.18",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scikit-learn>=1.4",
+    "pillow>=10",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "onnx>=1.16"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"

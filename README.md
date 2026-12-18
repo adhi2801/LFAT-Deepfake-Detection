@@ -95,7 +95,24 @@ LFAT demonstrates:
 | [`notebook/lfat_training_evaluation.ipynb`](notebook/lfat_training_evaluation.ipynb) | The baseline experiments: a custom CNN, VGG16, ResNet50 and MobileNetV2, trained on Celeb-DF and on a combined split, plus a run on the 140K Real and Fake Faces dataset that stops partway through the first epoch |
 | [`models/lfat_best_model.h5`](models/lfat_best_model.h5) | A saved Keras model: a MobileNetV2 backbone with a global-pooling, dropout and dense head |
 | [`assets/`](assets) | The architecture diagram and the result figures shown above |
-| [`requirement.txt`](requirement.txt) | Python dependencies |
+| [`requirement.txt`](requirement.txt) | Python dependencies for the notebook |
+| [`src/lfat/`](src/lfat) | **v0.2 rewrite in PyTorch** (below) |
+| [`tests/`](tests) | 21 tests for the rewrite, run in CI on every push |
+
+### v0.2: the rewrite in PyTorch
+
+The rewrite fixes both notebook bugs by design and adds the LFAT parts the notebook lacked. It has **no results
+yet**: training runs on Kaggle GPUs, and every number will be written by a script into `reports/`, not typed in.
+
+| Module | What it does |
+|---|---|
+| `data.py` | Indexes frames by video and splits **by video**, so no video's frames are in two splits; `check_no_leak` refuses an index that leaks. Long videos are capped to evenly spaced frames, so they cannot dominate training or the test metric |
+| `frequency.py` | Log-magnitude FFT of each face with a high-pass mask, where manipulation traces live |
+| `model.py` | MobileNetV2 spatial features; an FFT branch whose descriptor re-weights the 1,280 spatial channels (frequency attention); a 2-layer transformer over the 49 spatial tokens plus a frequency token. Each part switches off by flag, and with all off it is exactly the MobileNetV2 baseline |
+| `train.py` | Seeded training of five variants (MobileNetV2, +FFT, +FFT attention, +self-attention, full LFAT), class-balanced sampling, model chosen on validation only |
+| `evaluate.py` | Test set scored once, in a fixed order (the notebook's shuffle bug cannot recur); robustness to JPEG, blur and resizing |
+| `stats.py` | Frame- and video-level AUC, a threshold fixed on validation, video-grouped bootstrap 95% CIs, paired AUC differences between variants |
+| `efficiency.py` | Parameters, FLOPs and CPU latency |
 
 The notebook covers the baselines only. The code for the frequency-domain features and the attention module described
 above, and the evaluation that produced the LFAT results in the figures, are not in this repository yet. The saved
@@ -109,6 +126,17 @@ whatever the model. Creating the test generator with `shuffle=False` fixes it.
 ---
 
 ## How to Run
+
+**Rewrite (v0.2):**
+
+```bash
+uv venv && uv pip install -e ".[dev]"
+pytest                                   # 21 tests, CPU, about 30 s
+python -m lfat.data --source celebdf=/path/to/Celeb-DF:video --out data/index.csv
+python -m lfat.train --help
+```
+
+**Original notebook:**
 
 ```bash
 pip install -r requirement.txt
